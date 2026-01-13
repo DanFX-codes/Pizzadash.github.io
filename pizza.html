@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pizza Dashboard</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        header {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            margin-bottom: 25px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        h1 {
+            color: #333;
+            font-size: 2em;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .pizza-emoji {
+            font-size: 1.2em;
+        }
+
+        .date-time {
+            color: #666;
+            font-size: 0.9em;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 25px;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            cursor: pointer;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 40px rgba(0,0,0,0.3);
+        }
+
+        .stat-card h3 {
+            color: #666;
+            font-size: 0.9em;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .stat-value {
+            font-size: 2.5em;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        .stat-change {
+            font-size: 0.85em;
+            padding: 5px 10px;
+            border-radius: 20px;
+            display: inline-block;
+        }
+
+        .stat-change.positive {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .stat-change.negative {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .charts-section {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+            gap: 20px;
+            margin-bottom: 25px;
+        }
+
+        .chart-card {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+
+        .chart-card h2 {
+            color: #333;
+            margin-bottom: 20px;
+            font-size: 1.3em;
+        }
+
+        .orders-table {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th {
+            background: #667eea;
+            color: white;
+            padding: 15px;
+            text-align: left;
+            font-weight: 600;
+        }
+
+        td {
+            padding: 15px;
+            border-bottom: 1px solid #eee;
+        }
+
+        tr:hover {
+            background: #f8f9fa;
+        }
+
+        .status {
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.85em;
+            font-weight: 600;
+        }
+
+        .status.delivered {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .status.preparing {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .status.transit {
+            background: #d1ecf1;
+            color: #0c5460;
+        }
+
+        .bar-chart {
+            display: flex;
+            align-items: flex-end;
+            height: 200px;
+            gap: 15px;
+            padding: 10px 0;
+        }
+
+        .bar {
+            flex: 1;
+            background: linear-gradient(to top, #667eea, #764ba2);
+            border-radius: 8px 8px 0 0;
+            position: relative;
+            transition: all 0.3s ease;
+            min-height: 20px;
+        }
+
+        .bar:hover {
+            opacity: 0.8;
+            transform: scaleY(1.05);
+        }
+
+        .bar-label {
+            position: absolute;
+            bottom: -25px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 0.75em;
+            color: #666;
+            white-space: nowrap;
+        }
+
+        .bar-value {
+            position: absolute;
+            top: -25px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-weight: bold;
+            color: #333;
+            font-size: 0.85em;
+        }
+
+        .pizza-list {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .pizza-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            transition: all 0.3s ease;
+        }
+
+        .pizza-item:hover {
+            background: #e9ecef;
+            transform: translateX(5px);
+        }
+
+        .pizza-name {
+            font-weight: 600;
+            color: #333;
+        }
+
+        .pizza-count {
+            background: #667eea;
+            color: white;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-weight: bold;
+        }
+
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 1.5em;
+            }
+
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .charts-section {
+                grid-template-columns: 1fr;
+            }
+
+            .stat-value {
+                font-size: 2em;
+            }
+
+            table {
+                font-size: 0.85em;
+            }
+
+            th, td {
+                padding: 10px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            body {
+                padding: 10px;
+            }
+
+            header {
+                padding: 15px;
+            }
+
+            h1 {
+                font-size: 1.3em;
+            }
+
+            .stat-card, .chart-card, .orders-table {
+                padding: 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1><span class="pizza-emoji">🍕</span> Pizza Dashboard</h1>
+            <div class="date-time" id="datetime"></div>
+        </header>
+
+        <div class="stats-grid">
+            <div class="stat-card">
+                <h3>Total Orders Today</h3>
+                <div class="stat-value" id="totalOrders">247</div>
+                <span class="stat-change positive">↑ 12% from yesterday</span>
+            </div>
+            <div class="stat-card">
+                <h3>Revenue</h3>
+                <div class="stat-value">$3,845</div>
+                <span class="stat-change positive">↑ 8% from yesterday</span>
+            </div>
+            <div class="stat-card">
+                <h3>Avg Delivery Time</h3>
+                <div class="stat-value">28 min</div>
+                <span class="stat-change negative">↑ 3 min from yesterday</span>
+            </div>
+            <div class="stat-card">
+                <h3>Customer Rating</h3>
+                <div class="stat-value">4.8 ⭐</div>
+                <span class="stat-change positive">↑ 0.2 from yesterday</span>
+            </div>
+        </div>
+
+        <div class="charts-section">
+            <div class="chart-card">
+                <h2>Orders by Hour</h2>
+                <div class="bar-chart" id="hourlyChart"></div>
+            </div>
+            <div class="chart-card">
+                <h2>Top Pizzas</h2>
+                <div class="pizza-list" id="topPizzas"></div>
+            </div>
+        </div>
+
+        <div class="orders-table">
+            <h2 style="margin-bottom: 20px; color: #333;">Recent Orders</h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Order ID</th>
+                        <th>Customer</th>
+                        <th>Pizza</th>
+                        <th>Status</th>
+                        <th>Time</th>
+                        <th>Total</th>
+                    </tr>
+                </thead>
+                <tbody id="ordersTable"></tbody>
+            </table>
+        </div>
+    </div>
+
+    <script>
+        // Update date and time
+        function updateDateTime() {
+            const now = new Date();
+            const options = { 
+                weekday: 'long', 
+                year: 'numeric', 
+                month: 'long', 
+                day: 'numeric',
+                hour: '2-digit',
+                minute: '2-digit'
+            };
+            document.getElementById('datetime').textContent = now.toLocaleDateString('en-US', options);
+        }
+        updateDateTime();
+        setInterval(updateDateTime, 60000);
+
+        // Generate hourly chart data
+        const hours = ['10am', '11am', '12pm', '1pm', '2pm', '3pm', '4pm'];
+        const orderData = [12, 25, 45, 52, 38, 42, 33];
+        
+        const chartContainer = document.getElementById('hourlyChart');
+        orderData.forEach((value, index) => {
+            const maxValue = Math.max(...orderData);
+            const height = (value / maxValue) * 100;
+            
+            const bar = document.createElement('div');
+            bar.className = 'bar';
+            bar.style.height = height + '%';
+            
+            const label = document.createElement('div');
+            label.className = 'bar-label';
+            label.textContent = hours[index];
+            
+            const valueLabel = document.createElement('div');
+            valueLabel.className = 'bar-value';
+            valueLabel.textContent = value;
+            
+            bar.appendChild(label);
+            bar.appendChild(valueLabel);
+            chartContainer.appendChild(bar);
+        });
+
+        // Top pizzas data
+        const pizzas = [
+            { name: 'Margherita', count: 45 },
+            { name: 'Pepperoni', count: 38 },
+            { name: 'Hawaiian', count: 32 },
+            { name: 'Veggie Supreme', count: 28 },
+            { name: 'BBQ Chicken', count: 24 }
+        ];
+
+        const pizzaList = document.getElementById('topPizzas');
+        pizzas.forEach(pizza => {
+            const item = document.createElement('div');
+            item.className = 'pizza-item';
+            item.innerHTML = `
+                <span class="pizza-name">${pizza.name}</span>
+                <span class="pizza-count">${pizza.count}</span>
+            `;
+            pizzaList.appendChild(item);
+        });
+
+        // Recent orders data
+        const orders = [
+            { id: '#1247', customer: 'John Smith', pizza: 'Pepperoni', status: 'delivered', time: '10 min ago', total: '$18.50' },
+            { id: '#1246', customer: 'Sarah Johnson', pizza: 'Margherita', status: 'transit', time: '15 min ago', total: '$15.00' },
+            { id: '#1245', customer: 'Mike Brown', pizza: 'Hawaiian', status: 'preparing', time: '20 min ago', total: '$17.00' },
+            { id: '#1244', customer: 'Emily Davis', pizza: 'Veggie Supreme', status: 'delivered', time: '25 min ago', total: '$16.50' },
+            { id: '#1243', customer: 'Chris Wilson', pizza: 'BBQ Chicken', status: 'delivered', time: '30 min ago', total: '$19.00' }
+        ];
+
+        const ordersTable = document.getElementById('ordersTable');
+        orders.forEach(order => {
+            const row = document.createElement('tr');
+            row.innerHTML = `
+                <td><strong>${order.id}</strong></td>
+                <td>${order.customer}</td>
+                <td>${order.pizza}</td>
+                <td><span class="status ${order.status}">${order.status.charAt(0).toUpperCase() + order.status.slice(1)}</span></td>
+                <td>${order.time}</td>
+                <td><strong>${order.total}</strong></td>
+            `;
+            ordersTable.appendChild(row);
+        });
+
+        // Simulate real-time order updates
+        setInterval(() => {
+            const totalOrdersEl = document.getElementById('totalOrders');
+            let currentOrders = parseInt(totalOrdersEl.textContent);
+            totalOrdersEl.textContent = currentOrders + 1;
+        }, 10000);
+    </script>
+</body>
+</html>
